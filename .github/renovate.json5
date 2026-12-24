@@ -1,6 +1,7 @@
 // Renovate's settings for this repository itself. The preset that other
 // repositories extend is default.json.
-// Renovate proposes every update as a pull request; none merges by itself.
+// Renovate proposes every update as a pull request. Only a major waits for a
+// person to merge it.
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: [],
@@ -42,6 +43,10 @@
       // the config's header, so the two never differ.
       matchDepNames: ['golangci-lint'],
       groupName: 'golangci-lint',
+    },
+    {
+      matchUpdateTypes: ['minor', 'patch', 'digest'],
+      automerge: true,
     },
   ],
 }
