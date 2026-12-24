@@ -1,0 +1,244 @@
+# Shared golangci-lint config from https://github.com/ypfaff/golangci-config.
+# An update replaces everything down to the marker line at the end, so only
+# add exclusion rules of your own, and only below that line.
+# Tested with golangci-lint v2.16.0.
+version: "2"
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  uniq-by-line: false
+
+formatters:
+  enable:
+    - gci
+    - gofumpt
+    - golines
+  settings:
+    gci:
+      sections:
+        - standard
+        - default
+        - localmodule
+    gofumpt:
+      extra:
+        group-params: true    # replaces gocritic paramTypeCombine
+        clothe-returns: true  # no naked returns, replaces nakedret
+    golines:
+      max-len: 120
+
+linters:
+  default: none
+  enable:
+    # Bugs and correctness
+    - asasalint
+    - bidichk
+    - bodyclose
+    - canonicalheader
+    - contextcheck
+    - durationcheck
+    - errcheck
+    - errchkjson
+    - errorlint
+    - exhaustive
+    - fatcontext
+    - gocheckcompilerdirectives
+    - gochecksumtype
+    - gosec
+    - govet
+    - ineffassign
+    - makezero
+    - musttag
+    - nilerr
+    - nilnesserr
+    - nilnil
+    - noctx
+    - reassign
+    - recvcheck
+    - rowserrcheck
+    - spancheck
+    - sqlclosecheck
+    - staticcheck
+    - unused
+    - wastedassign
+
+    # Library-specific (silent when the library is not used)
+    - loggercheck
+    - promlinter
+    - protogetter
+    - sloglint
+    - testifylint
+    - zerologlint
+
+    # Modern, idiomatic Go
+    - exptostd
+    - mirror
+    - modernize
+    - perfsprint
+    - predeclared
+    - unconvert
+    - unparam
+    - usestdlibvars
+    - usetesting
+
+    # Style and consistency
+    - asciicheck
+    - containedctx
+    - depguard
+    - dupl
+    - dupword
+    - embeddedstructfieldcheck
+    - errname
+    - forbidigo
+    - funcorder
+    - gochecknoinits
+    - goconst
+    - gocritic
+    - godoclint
+    - godot
+    - gomoddirectives
+    - goprintffuncname
+    - iface
+    - inamedparam
+    - iotamixing
+    - misspell
+    - nolintlint
+    - revive
+
+    # Complexity
+    - funlen
+    - gocognit
+
+    # Tests
+    - testableexamples
+    - thelper
+    - tparallel
+  settings:
+    depguard:
+      rules:
+        replaced:
+          deny:
+            - pkg: math/rand$
+              desc: use math/rand/v2
+            - pkg: github.com/pkg/errors
+              desc: use errors and fmt.Errorf with %w
+            - pkg: github.com/golang/protobuf
+              desc: use google.golang.org/protobuf
+            - pkg: github.com/satori/go.uuid
+              desc: use github.com/google/uuid
+            - pkg: github.com/gofrs/uuid$
+              desc: use github.com/gofrs/uuid/v5 or later
+    dupword:
+      comments-only: true
+    embeddedstructfieldcheck:
+      empty-line: true  # the default, stated because the schema claims false
+      forbid-mutex: true
+    errcheck:
+      check-type-assertions: true
+    exhaustive:
+      check:
+        - switch
+        - mapliteral
+      default-signifies-exhaustive: true
+    forbidigo:
+      forbid:
+        - pattern: ^(fmt\.Print(|f|ln)|print|println)$
+          msg: write to an io.Writer passed in, or use a logger
+    funlen:
+      lines: -1  # golines wraps long lines, so count statements only
+    goconst:
+      ignore-tests: true
+    gocognit:
+      min-complexity: 15
+    gocritic:
+      enable-all: true
+      disabled-checks:
+        - builtinShadow      # duplicate of predeclared
+        - builtinShadowDecl  # duplicate of predeclared
+        - deferInLoop        # duplicate of revive defer
+        - dupImport          # duplicate of staticcheck ST1019
+        - exposedSyncMutex   # duplicate of embeddedstructfieldcheck forbid-mutex
+        - hugeParam          # micro-optimization, pointers change semantics
+        - ifElseChain        # duplicate of staticcheck QF1003
+        - octalLiteral       # duplicate of gofumpt
+        - paramTypeCombine   # duplicate of gofumpt group-params
+        - preferFprint       # duplicate of staticcheck QF1012
+        - rangeValCopy       # micro-optimization
+        - redundantSprint    # duplicate of perfsprint and staticcheck S1025
+        - unnamedResult      # pushes towards named results
+        - whyNoLint          # duplicate of nolintlint
+      settings:
+        captLocal:
+          paramsOnly: false
+        underef:
+          skipRecvDeref: false
+    godoclint:
+      default: none
+      enable:
+        - no-unused-link
+        - require-stdlib-doclink
+        - single-pkg-doc
+    gosec:
+      excludes:
+        - G104  # duplicate of errcheck
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment
+        - shadow  # flags almost only err redeclarations
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    perfsprint:
+      strconcat: false  # concatenation reads worse than a format string
+    revive:
+      rules:
+        - name: blank-imports
+        - name: context-as-argument
+          arguments:
+            - allowTypesBefore: "*testing.T,testing.TB"
+        - name: datarace
+        - name: deep-exit
+        - name: defer
+        - name: early-return
+          arguments:
+            - preserveScope
+        - name: exported
+        - name: if-return
+        - name: import-alias-naming
+        - name: increment-decrement
+        - name: indent-error-flow
+          arguments:
+            - preserveScope
+        - name: redundant-import-alias
+        - name: superfluous-else
+          arguments:
+            - preserveScope
+        - name: unexported-naming
+        - name: unexported-return
+    sloglint:
+      static-msg: true
+      key-naming-case: snake
+    staticcheck:
+      checks:
+        - all
+        - -ST1020  # duplicate of revive exported
+        - -ST1021  # duplicate of revive exported
+        - -ST1022  # duplicate of revive exported
+    usetesting:
+      context-background: true
+      context-todo: true
+      os-temp-dir: true
+
+  exclusions:
+    presets:
+      - common-false-positives
+      - std-error-handling
+    warn-unused: true
+    rules:
+      - path: _test\.go$
+        linters:
+          - gosec
+        text: G301|G302|G306  # file modes of test fixtures
+
+      # ---- PROJECT-SPECIFIC: everything above is shared across repos ----
