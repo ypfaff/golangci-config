@@ -1,0 +1,18 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Updates the version of ypfaff/golangci-config in the URL that a repository fetches the config from.",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/(^|/)(mise\\.toml|Makefile|Taskfile\\.ya?ml)$/",
+        "/\\.sh$/"
+      ],
+      "matchStrings": [
+        "ypfaff/golangci-config/(?<currentValue>v\\d+\\.\\d+\\.\\d+)/"
+      ],
+      "depNameTemplate": "ypfaff/golangci-config",
+      "datasourceTemplate": "github-tags"
+    }
+  ]
+}
