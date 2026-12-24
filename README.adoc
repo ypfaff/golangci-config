@@ -8,7 +8,7 @@ Wherever a choice is not obvious, a comment in link:.golangci.yml[`.golangci.yml
 [source,bash]
 ----
 curl --fail --location --output .golangci.yml \
-  https://raw.githubusercontent.com/ypfaff/golangci-config/v1.0.0/.golangci.yml
+  https://github.com/ypfaff/golangci-config/releases/latest/download/golangci.yml
 ----
 
 Commit the file.
@@ -30,18 +30,21 @@ Add your exclusion rules below it, and leave everything above it as it is:
 
 == Update
 
-Change the version in the URL and fetch the file again.
+Fetch the file again.
 These lines keep the rules below the marker line:
 
 [source,bash]
 ----
 curl --fail --location --output .golangci.new.yml \
-  https://raw.githubusercontent.com/ypfaff/golangci-config/v1.0.0/.golangci.yml \
+  https://github.com/ypfaff/golangci-config/releases/latest/download/golangci.yml \
   && sed '1,/# ---- PROJECT-SPECIFIC/d' .golangci.yml >> .golangci.new.yml \
   && mv .golangci.new.yml .golangci.yml
 ----
 
-https://docs.renovatebot.com[Renovate] changes the version for you when the lines sit in a `mise.toml`, a `Makefile`, a `Taskfile.yml` or a shell script, and your Renovate config extends the preset of this repository:
+The URL serves the newest release.
+To choose the version yourself, replace `latest/download` with `download/v1.0.0`.
+
+https://docs.renovatebot.com[Renovate] raises that version when the URL sits in a `mise.toml`, a `Makefile`, a `Taskfile.yml` or a shell script, and your Renovate config extends the preset of this repository:
 
 [source,json]
 ----

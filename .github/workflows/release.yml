@@ -47,12 +47,15 @@ jobs:
           echo "### Releasing v${version}" >>"${GITHUB_STEP_SUMMARY}"
 
       # The config is attached to the release, so that
-      # releases/latest/download/.golangci.yml always serves the newest one.
+      # releases/latest/download/golangci.yml always serves the newest one.
+      # The attached file has no leading dot, because GitHub renames files
+      # that start with one.
       - name: Tag and publish the release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          gh release create "v${VERSION}" .golangci.yml \
+          cp .golangci.yml golangci.yml
+          gh release create "v${VERSION}" golangci.yml \
             --target "${GITHUB_SHA}" \
             --generate-notes

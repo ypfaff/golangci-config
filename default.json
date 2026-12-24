@@ -9,10 +9,10 @@
         "/\\.sh$/"
       ],
       "matchStrings": [
-        "ypfaff/golangci-config/(?<currentValue>v\\d+\\.\\d+\\.\\d+)/"
+        "ypfaff/golangci-config/releases/download/(?<currentValue>v\\d+\\.\\d+\\.\\d+)/"
       ],
       "depNameTemplate": "ypfaff/golangci-config",
-      "datasourceTemplate": "github-tags"
+      "datasourceTemplate": "github-releases"
     }
   ]
 }
