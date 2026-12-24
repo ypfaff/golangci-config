@@ -1,4 +1,5 @@
 [tools]
+"github:ypfaff/adocfmt" = "0.8.1"
 go = "1.27.5"
 golangci-lint = "2.16.0"
 
@@ -9,3 +10,7 @@ run = [
   "golangci-lint config verify",
   "golangci-lint run",
 ]
+
+[tasks.check-docs]
+description = "Check the formatting of the documentation"
+run = "adocfmt --check README.adoc"

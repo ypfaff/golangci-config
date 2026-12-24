@@ -28,3 +28,6 @@ jobs:
 
       - name: Verify the config and lint the example module with it
         run: mise run check
+
+      - name: Check the formatting of the documentation
+        run: mise run check-docs

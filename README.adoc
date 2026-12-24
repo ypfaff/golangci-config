@@ -1,0 +1,63 @@
+= golangci-config
+
+A strict https://golangci-lint.run[golangci-lint] config to copy into your Go project.
+Wherever a choice is not obvious, a comment in link:.golangci.yml[`.golangci.yml`] gives the reason.
+
+== Quick start
+
+[source,bash]
+----
+curl --fail --location --output .golangci.yml \
+  https://raw.githubusercontent.com/ypfaff/golangci-config/v1.0.0/.golangci.yml
+----
+
+Commit the file.
+Its header names the golangci-lint version that it was tested with.
+
+== Your own exclusion rules
+
+The file ends with a marker line.
+Add your exclusion rules below it, and leave everything above it as it is:
+
+[source,yaml]
+----
+      # ---- PROJECT-SPECIFIC: everything above is shared across repos ----
+      - path: ^tools/
+        linters:
+          - gosec
+        text: G114  # dev tools, not shipped
+----
+
+== Update
+
+Change the version in the URL and fetch the file again.
+These lines keep the rules below the marker line:
+
+[source,bash]
+----
+curl --fail --location --output .golangci.new.yml \
+  https://raw.githubusercontent.com/ypfaff/golangci-config/v1.0.0/.golangci.yml \
+  && sed '1,/# ---- PROJECT-SPECIFIC/d' .golangci.yml >> .golangci.new.yml \
+  && mv .golangci.new.yml .golangci.yml
+----
+
+https://docs.renovatebot.com[Renovate] changes the version for you when the lines sit in a `mise.toml`, a `Makefile`, a `Taskfile.yml` or a shell script, and your Renovate config extends the preset of this repository:
+
+[source,json]
+----
+{
+  "extends": ["github>ypfaff/golangci-config"]
+}
+----
+
+Its pull request changes only the URL, so run the lines on its branch.
+
+== Versions
+
+* A major version needs something from you, such as a new major version of golangci-lint.
+* A minor version can report new issues in your code.
+* A patch version reports the same issues or fewer.
+
+== License
+
+MIT; see link:LICENSE[`LICENSE`].
