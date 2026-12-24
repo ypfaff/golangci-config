@@ -1,0 +1,47 @@
+// Renovate's settings for this repository itself. The preset that other
+// repositories extend is default.json.
+// Renovate proposes every update as a pull request; none merges by itself.
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [],
+
+  timezone: 'Europe/Berlin',
+  // All of Monday, because the hosted app runs only every few hours.
+  schedule: ['* * * * 1'],
+  // A compromised release is usually pulled within days, so wait a week before
+  // proposing one. Security fixes skip the wait.
+  minimumReleaseAge: '7 days',
+  // Lists the updates still waiting, the open ones and the dependencies found.
+  dependencyDashboard: { enabled: true },
+
+  semanticCommits: 'enabled',
+  semanticCommitType: 'chore',
+  semanticCommitScope: 'deps',
+
+  customManagers: [
+    {
+      // The line in the config's header that names the golangci-lint it was
+      // tested with.
+      customType: 'regex',
+      managerFilePatterns: ['/^\\.golangci\\.yml$/'],
+      matchStrings: ['# Tested with golangci-lint v(?<currentValue>\\d+\\.\\d+\\.\\d+)\\.'],
+      depNameTemplate: 'golangci-lint',
+      packageNameTemplate: 'golangci/golangci-lint',
+      datasourceTemplate: 'github-releases',
+      extractVersionTemplate: '^v(?<version>.+)$',
+    },
+  ],
+
+  packageRules: [
+    {
+      matchManagers: ['github-actions'],
+      semanticCommitType: 'ci',
+    },
+    {
+      // One pull request moves the golangci-lint in mise.toml and the line in
+      // the config's header, so the two never differ.
+      matchDepNames: ['golangci-lint'],
+      groupName: 'golangci-lint',
+    },
+  ],
+}
