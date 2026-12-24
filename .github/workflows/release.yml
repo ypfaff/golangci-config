@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Which part of the version to raise
+        type: choice
+        default: minor
+        options:
+          - major
+          - minor
+          - patch
+
+run-name: Release ${{ inputs.bump }} by @${{ github.actor }}
+
+permissions:
+  contents: read
+
+# Two releases at once would race for the tag.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      # Creates the tag and the release.
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history, because the version comes from the tags and the
+          # release notes from the commits since the last one.
+          fetch-depth: 0
+
+      - name: Determine the version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          version="$(.github/scripts/next-version.sh "${BUMP}")"
+          echo "version=${version}" >>"${GITHUB_OUTPUT}"
+          echo "### Releasing v${version}" >>"${GITHUB_STEP_SUMMARY}"
+
+      # The config is attached to the release, so that
+      # releases/latest/download/.golangci.yml always serves the newest one.
+      - name: Tag and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "v${VERSION}" .golangci.yml \
+            --target "${GITHUB_SHA}" \
+            --generate-notes
